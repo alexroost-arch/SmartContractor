@@ -1,0 +1,88 @@
+# Development Environment Instructions
+
+This file contains additional setup instructions for development servers with hostnames containing `devel2` or `devel3`.
+
+## Additional Setup Steps
+
+Follow these instructions in addition to the main README.md setup guide when working on development servers (devel2 or devel3).
+
+### Node.js Version
+
+The application requires **Node.js 20** or higher. 
+
+If you don't have Node.js 20 installed, install it using nvm:
+
+```bash
+# Install nvm if not already installed
+curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash
+
+# Source nvm
+source ~/.bashrc
+
+# Install Node.js 20 and set it as default
+nvm install 20 --save
+
+# Verify installation
+node -v  # Should show v20.x.x
+```
+
+### Using the `manage` Command
+
+The `manage` command is available on devel2 and devel3 servers for managing projects and databases.
+
+#### Creating a PWA Project
+
+To create a new PWA project:
+
+```bash
+manage new-pwa <projectname> <port>
+```
+
+**Example:**
+```bash
+# Create a PWA project named "base" (leave port empty to see used ports and get a free port suggestion)
+manage new-pwa base
+# This will show a list of used ports and suggest a free port
+
+# Or specify a port explicitly if you know which port to use
+manage new-pwa base 10485
+```
+
+This sets up the PWA project configuration with nginx.
+
+#### Creating a Database
+
+To create a new SQL database:
+
+```bash
+manage new-sql <name> <version>
+```
+
+**Example:**
+```bash
+# Create a database named "base" on MariaDB version 11.4
+# This creates a database named: <USER>_base (e.g., edgar_base)
+manage new-sql base 11.4
+```
+
+**Important Notes:**
+- The database name will be prefixed with your username: `<username>_<name>` (e.g., `edgar_base`)
+- The database will be created on the specified SQL version server
+- You'll need to update your `.env` file with:
+  - `DB_HOST=sql2` (or the appropriate hostname)
+  - `DB_PORT=3408` (or the port used by your MariaDB version)
+  - `DB_NAME=<username>_base` (the actual database name)
+  - `DB_USER=<username>` (your username)
+  - `DB_PASSWORD=<password>` (get from `/home/<username>/conf/sql_pw.txt`)
+
+#### Other Useful Commands
+
+```bash
+# List all projects and databases
+manage list
+manage listdb
+
+# View help
+manage
+```
+

@@ -1,0 +1,390 @@
+﻿CREATE TABLE import_table (
+id int not null,    
+evs_code INT NOT NULL,
+    category VARCHAR(255) NOT NULL,
+    device_type VARCHAR(255) NOT NULL,
+    subtype VARCHAR(255) DEFAULT NULL,
+    maintenance_activity TEXT NOT NULL,
+    frequency VARCHAR(50) NOT NULL,
+    PRIMARY KEY (id)  -- Excluded maintenance_activity from primary key
+);
+
+
+CREATE TABLE PropertyImport (
+    landlord_name VARCHAR(100),
+    landlord_contact_info VARCHAR(100),
+    landlord_address VARCHAR(100),
+    property_name VARCHAR(100),
+    property_value DECIMAL(15, 2),
+    acquisition_year INT,
+    property_group_name VARCHAR(50)
+);
+
+
+CREATE TABLE LandImport (
+    property_name VARCHAR(100),
+    location_street VARCHAR(100),
+    location_street_2 VARCHAR(100),
+    location_postal_code VARCHAR(20),
+    location_city VARCHAR(50),
+    location_county VARCHAR(50),
+    location_country VARCHAR(50),
+    land_registry_number VARCHAR(50),
+    land_street VARCHAR(100),
+    land_street_2 VARCHAR(100),
+    land_postal_code VARCHAR(10),
+    land_city VARCHAR(50),
+    land_county VARCHAR(50),
+    land_country VARCHAR(50),
+    ownership_relation_type ENUM('Owner', 'Tenant', 'Other'),
+    zoning_type VARCHAR(50),
+    planning_status VARCHAR(50),
+    immovable_size DECIMAL(10, 2),
+    parking_spaces INT,
+    primary_immovable BOOLEAN
+);
+
+
+CREATE TABLE BuildingImport (
+    property_name VARCHAR(100),
+    building_name VARCHAR(100),
+    gross_area DECIMAL(10, 2),
+    net_space DECIMAL(10, 2),
+    number_of_floors INT,
+    parking_spaces INT,
+    construction_year INT,
+    renovation_year INT,
+    accounting_code VARCHAR(50)
+);
+
+
+
+
+
+
+CREATE TABLE system_import_table (
+    system_name VARCHAR(255),
+    property_name VARCHAR(255),
+    is_on_land BOOLEAN,
+    is_in_building BOOLEAN,
+    device_type_name VARCHAR(255),
+    parameter_name VARCHAR(255),
+    parameter_value VARCHAR(255)
+);
+
+
+
+
+
+
+-- Table 1: systems (updated)
+CREATE TABLE systems (
+    system_id INT AUTO_INCREMENT PRIMARY KEY,
+    evs_code VARCHAR(50),
+    category VARCHAR(255),
+    property_name VARCHAR(255),
+    is_on_land BOOLEAN,
+    is_in_building BOOLEAN
+);
+
+
+-- Table 2: device_types
+CREATE TABLE device_types (
+    type_id INT AUTO_INCREMENT PRIMARY KEY,
+    system_id INT,
+    device_type VARCHAR(255),
+    FOREIGN KEY (system_id) REFERENCES systems(system_id) ON DELETE CASCADE
+);
+
+
+
+
+-- type on kohustuslik ja subtype on optional
+
+
+
+
+-- Table 3: device_subtypes
+CREATE TABLE device_subtypes (
+    subtype_id INT AUTO_INCREMENT PRIMARY KEY,
+    type_id INT,
+    subtype_name VARCHAR(255),
+    FOREIGN KEY (type_id) REFERENCES device_types(type_id) ON DELETE CASCADE
+);
+
+
+-- Table 4: device_parameters
+CREATE TABLE device_parameters (
+    parameter_id INT PRIMARY KEY AUTO_INCREMENT,
+    parameter_name VARCHAR(255)
+);
+
+
+
+
+INSERT INTO device_parameters (parameter_name)
+VALUES ('Seadme nimetus'),
+       ('Seadme mudel'),
+       ('Seadme asukoht'),
+       ('Paigaldamise kuupäev'),
+       ('Garantii kuupäev');
+
+
+
+
+-- Table 5: device_parameter_values
+CREATE TABLE device_parameter_values (
+    device_id INT,
+    parameter_id INT,
+    parameter_value VARCHAR(255),
+    PRIMARY KEY (device_id, parameter_id),
+    FOREIGN KEY (device_id) REFERENCES device_types(type_id) ON DELETE CASCADE,
+    FOREIGN KEY (parameter_id) REFERENCES device_parameters(parameter_id) ON DELETE CASCADE
+);
+
+
+
+
+-- Table 4: maintenance_activities
+CREATE TABLE maintenance_activities (
+    activity_id INT AUTO_INCREMENT PRIMARY KEY,
+    activity_description TEXT
+);
+
+
+
+
+CREATE TABLE frequency (
+    frequency_id INT PRIMARY KEY,
+    frequency_name VARCHAR(50) NOT NULL
+);
+
+
+
+
+INSERT INTO frequency (frequency_id, frequency_name) VALUES 
+(1, '2 x aastas'),
+(2, '1 x aastas'),
+(3, '1 x kvartalis'),
+(4, '1 x kuus'),
+(5, '2 x kuus'),
+(6, '1 x nädalas'),
+(7, '2 x nädalas'),
+(8, '1 x päevas'),
+(9, '3 x päevas'),
+(10, '3 x aastas'),
+(11, '1 x kahe aasta jooksul'),
+(12, '1 x kuue kuu jooksul'),
+(13, '1 x kolme aasta jooksul'),
+(14, '1 x viie aasta jooksul'),
+(15, 'Iga 8 tunni järel'),
+(16, 'Iga 12 tunni järel'),
+(17, 'Iga 24 tunni järel'),
+(18, 'Iga 500 töötunni järel'),
+(19, 'Tingimuslik hooldus');
+
+
+
+
+-- Table 5: maintenance_frequency
+CREATE TABLE maintenance_frequency (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    type_id INT,
+    subtype_id INT,
+    activity_id INT,
+    frequency_id INT,
+    FOREIGN KEY (type_id) REFERENCES device_types(type_id) ON DELETE CASCADE,
+    FOREIGN KEY (subtype_id) REFERENCES device_subtypes(subtype_id) ON DELETE CASCADE,
+    FOREIGN KEY (activity_id) REFERENCES maintenance_activities(activity_id) ON DELETE CASCADE,
+    FOREIGN KEY (frequency_id) REFERENCES frequency(frequency_id) ON DELETE CASCADE
+);
+
+
+CREATE TABLE Landlord (
+    landlord_id INT PRIMARY KEY AUTO_INCREMENT,
+    name VARCHAR(100),
+    contact_info VARCHAR(100),
+    address VARCHAR(100)
+);
+
+
+-- Create Location table for reusable address data
+CREATE TABLE Location (
+    location_id INT PRIMARY KEY AUTO_INCREMENT,
+    street VARCHAR(100),
+    street_2 VARCHAR(100),
+    postal_code VARCHAR(20),
+    city VARCHAR(50),
+    county VARCHAR(50),
+    country VARCHAR(50)
+);
+
+
+-- Create Zoning lookup table
+CREATE TABLE Zoning (
+    zoning_id INT PRIMARY KEY AUTO_INCREMENT,
+    zoning_type VARCHAR(50) -- e.g., "Residential", "Commercial"
+);
+
+
+-- Create OwnershipRelation lookup table
+CREATE TABLE OwnershipRelation (
+    ownership_relation_id INT PRIMARY KEY AUTO_INCREMENT,
+    relation_type ENUM('Owner', 'Tenant', 'Other') -- or other relevant types
+);
+
+
+-- Create BuildingFunction lookup table
+CREATE TABLE BuildingFunction (
+    building_function_id INT PRIMARY KEY AUTO_INCREMENT,
+    function_name VARCHAR(50) -- e.g., "Office", "Residential", "Warehouse"
+);
+
+
+
+
+CREATE TABLE Property (
+    property_name VARCHAR(100) PRIMARY KEY,
+    landlord_id INT,
+    value DECIMAL(15, 2),
+    acquisition_year INT,
+    group_name VARCHAR(50),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (landlord_id) REFERENCES Landlord(landlord_id)
+
+
+);
+
+
+CREATE TABLE PropertyPersons (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    personerole_id INT,
+    property_name VARCHAR(100),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (property_name) REFERENCES Property(property_name),
+    FOREIGN KEY (personerole_id) REFERENCES PersonRoles(id) ON DELETE CASCADE,
+
+
+
+
+);
+
+
+
+
+
+
+
+
+CREATE TABLE Land (
+
+
+    land_id INT PRIMARY KEY AUTO_INCREMENT,
+    property_name VARCHAR(100),
+    location_id INT,
+    registry_number VARCHAR(50),
+    street VARCHAR(100),
+    street_2 VARCHAR(100),
+    postal_code VARCHAR(10),
+    city VARCHAR(50),
+    county VARCHAR(50),
+    country VARCHAR(50),
+    ownership_relation_id INT,
+    zoning_id INT,
+    planning_status VARCHAR(50),
+    immovable_size DECIMAL(10, 2),
+    parking_spaces INT,
+    primary_immovable BOOLEAN,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (property_name) REFERENCES Property(property_name),
+    FOREIGN KEY (location_id) REFERENCES Location(location_id),
+    FOREIGN KEY (ownership_relation_id) REFERENCES OwnershipRelation(ownership_relation_id),
+    FOREIGN KEY (zoning_id) REFERENCES Zoning(zoning_id)
+
+
+);
+
+
+
+
+CREATE TABLE Building (
+    building_id INT PRIMARY KEY AUTO_INCREMENT,
+    property_name VARCHAR(100),
+    building_name VARCHAR(100),
+    gross_area DECIMAL(10, 2),
+    net_space DECIMAL(10, 2),
+    number_of_floors INT,
+    parking_spaces INT,
+    construction_year INT,
+    renovation_year INT,
+    accounting_code VARCHAR(50),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (property_name) REFERENCES Property(property_name)
+        );
+
+
+CREATE TABLE BuildingFunctionAssignment (
+    building_id INT,
+    building_function_id INT,
+    PRIMARY KEY (building_id, building_function_id),
+    FOREIGN KEY (building_id) REFERENCES Building(building_id) ON DELETE CASCADE,
+    FOREIGN KEY (building_function_id) REFERENCES BuildingFunction(building_function_id) ON DELETE CASCADE
+);
+
+
+CREATE TABLE building_systems (
+    building_systems_id INT PRIMARY KEY AUTO_INCREMENT,
+    building_id INT,
+    system_id INT,
+    PRIMARY KEY (building_systems_id),
+    FOREIGN KEY (building_id) REFERENCES Building(building_id) ON DELETE CASCADE,
+    FOREIGN KEY (system_id) REFERENCES systems(system_id) ON DELETE CASCADE
+);
+
+
+CREATE TABLE land_systems (
+    land_systems_id INT PRIMARY KEY AUTO_INCREMENT,
+    land_id INT,
+    system_id INT,
+    PRIMARY KEY (land_systems_id),
+    FOREIGN KEY (land_id) REFERENCES Land(land_id) ON DELETE CASCADE,
+    FOREIGN KEY (system_id) REFERENCES systems(system_id) ON DELETE CASCADE
+);
+
+
+
+
+CREATE TABLE contracts (
+    contract_id INT AUTO_INCREMENT PRIMARY KEY,
+    contract_number VARCHAR(255) UNIQUE NOT NULL,
+    service_buyer_id INT NOT NULL,
+    service_provider_id INT NOT NULL,
+    signing_date DATE NOT NULL,
+    start_date DATE NOT NULL,
+    end_date DATE NOT NULL,
+    status ENUM('Active', 'Pending', 'Terminated', 'Completed') NOT NULL,
+    terms_and_conditions TEXT,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (service_buyer_id) REFERENCES Persons(person_id),
+    FOREIGN KEY (service_provider_id) REFERENCES Persons(person_id)
+) ENGINE=InnoDB;
+
+
+CREATE TABLE Contract_Service (
+    contract_service_id SERIAL PRIMARY KEY,
+    contract_id INT NOT NULL,
+    maintenance_frequency_id INT NOT NULL,
+    building_systems_id INT,
+    land_systems_id INT,
+    start_date DATE NOT NULL,
+    end_date DATE NOT NULL,
+    FOREIGN KEY (contract_id) REFERENCES contracts(contract_id) ON DELETE CASCADE,
+    FOREIGN KEY (maintenance_frequency_id) REFERENCES maintenance_frequency(frequency_id) ON DELETE CASCADE,
+    FOREIGN KEY (building_systems_id) REFERENCES building_systems(building_systems_id) ON DELETE CASCADE,
+    FOREIGN KEY (land_systems_id) REFERENCES land_systems(land_systems_id) ON DELETE CASCADE
+);

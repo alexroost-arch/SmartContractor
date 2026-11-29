@@ -1,0 +1,29 @@
+/**
+ * PLAN — Standardseosed (etalon)  [järelkontroll 2026-08-07]
+ *
+ * 1) Vaade + API: ainult seosed tegevus ↔ standardsüsteem|allsüsteem|seade
+ *    (mitte objekt/kinnistu/hoone — need jäävad objekti tasemele).
+ * 2) Sidumine: EI auto-fuzzy. Kindlusreeglid:
+ *    - EVS kood peab kattuma (teema.code === süsteem.evs_code)
+ *    - Keelatud EVS-id, kus Exceli teamed on selgelt saastunud (nt 279)
+ *    - Allsüsteem: ainult explicit-reeglid või tugev nimi-kattuvus
+ *    - … TH / tehnohooldus pealkiri → alati süsteemi tase (norm() eemaldab "th")
+ *    - Kahtlane → jäta sidumata, kirjuta aruandesse
+ * 3) Valideeri: COUNT, API, trap-review, integrity (1 target, 0 orbu)
+ *
+ * TULEMUS (npm run seed:standard-links):
+ *   - 242 teemat / 1072 tegevust
+ *   - 56 teemat seotud → 375 seost (209 süsteem, 166 allsüsteem, 0 seade)
+ *   - 186 teemat teadlikult vahele (no-match / not-confident / deny)
+ *   - API GET /api/standard-activity-links?scope=standard → 375
+ *   - integrity: bad_targets=0, orphans=0
+ *   - UI: /sm/standard-links
+ *
+ * KORDUV ÜLEVAAATUS (trapid):
+ *   ✓ Kompensatsiooniõhu (248) → SKIP
+ *   ✓ Suitsutõrje TH → süsteem; suitsueemaldus detailid → allsüsteem
+ *   ✓ Elektrieriseadmete pealkiri → süsteem (mitte Generaatorid)
+ *   ✓ Liftide/Välisuste/Kande TH → süsteem
+ *   ✓ 279 saastunud → deny
+ *   ~ RLA / Mootori elektrisüsteem → süsteem 272 (nõrk aga EVS+kataloog)
+ */

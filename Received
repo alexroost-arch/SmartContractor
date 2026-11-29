@@ -1,0 +1,2 @@
+104:        <th class="sortable" :aria-sort="sortBy==='received_at'?sortDir:undefined" @click="sort('received_at')">Received</th>
+112:          <th class="sortable" :aria-sort="sortBy==='received_at'?sortDir:undefined"   @click="sort('received_at')">Received</th>

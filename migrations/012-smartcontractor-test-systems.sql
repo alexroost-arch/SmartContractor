@@ -1,0 +1,2 @@
+-- Asendatud: süsteemide andmed imporditakse inputs/*.xlsx failist
+-- vt scripts/import-tehnohoolduskava.js

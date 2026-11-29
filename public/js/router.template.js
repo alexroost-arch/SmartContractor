@@ -1,0 +1,30 @@
+// Route components are lazy-loaded on navigation
+
+export default [
+  { path: '/', name: 'dashboard', component: () => import('./views/DashboardView.js?v={{VERSION}}'), meta: { requiresAuth: true } },
+  { path: '/login', name: 'login', component: () => import('./views/LoginView.js?v={{VERSION}}'), meta: { requiresAuth: false } },
+  { path: '/activate', name: 'activate', component: () => import('./views/ActivateView.js?v={{VERSION}}'), meta: { requiresAuth: false } },
+  { path: '/accounts', name: 'accounts', component: () => import('./views/AccountsView.js?v={{VERSION}}'), meta: { requiresAuth: true } },
+  { path: '/account-login-logs/:id?', name: 'account-login-logs', component: () => import('./views/AccountLoginLogsView.js?v={{VERSION}}'), meta: { requiresAuth: true } },
+  { path: '/audit-logs', name: 'audit-logs', component: () => import('./views/AuditLogsView.js?v={{VERSION}}'), meta: { requiresAuth: true } },
+  { path: '/roles', name: 'roles', component: () => import('./views/RolesView.js?v={{VERSION}}'), meta: { requiresAuth: true } },
+  { path: '/notifications/templates', name: 'notification-templates', component: () => import('./views/NotificationTemplatesView.js?v={{VERSION}}'), meta: { requiresAuth: true } },
+  { path: '/notifications/channels', name: 'notification-channels', component: () => import('./views/NotificationChannelsView.js?v={{VERSION}}'), meta: { requiresAuth: true } },
+  { path: '/notifications/logs', name: 'notification-logs', component: () => import('./views/NotificationLogsView.js?v={{VERSION}}'), meta: { requiresAuth: true } },
+  { path: '/cron-jobs',       name: 'cron-jobs',       component: () => import('./views/CronJobsView.js?v={{VERSION}}'),       meta: { requiresAuth: true } },
+  { path: '/cron-jobs/:id/logs', name: 'cron-jobs-logs', component: () => import('./views/CronJobLogsView.js?v={{VERSION}}'), meta: { requiresAuth: true } },
+  { path: '/settings', name: 'settings', component: () => import('./views/SettingsView.js?v={{VERSION}}'), meta: { requiresAuth: true } },
+  { path: '/profile', name: 'profile', component: () => import('./views/ProfileView.js?v={{VERSION}}'), meta: { requiresAuth: true } },
+  { path: '/settings/my', name: 'my-settings', component: () => import('./views/MySettingsView.js?v={{VERSION}}'), meta: { requiresAuth: true } },
+  { path: '/sm', component: () => import('./views/SmLayout.js?v={{VERSION}}'), meta: { requiresAuth: true, layout: 'sm' }, children: [
+    { path: '', name: 'sm', component: () => import('./views/SmDashboardView.js?v={{VERSION}}'), meta: { requiresAuth: true } },
+    { path: 'objects', name: 'sm-objects', component: () => import('./views/SmObjectsView.js?v={{VERSION}}'), meta: { requiresAuth: true } },
+    { path: 'tenders/planner', name: 'sm-tender-planner', component: () => import('./views/SmTenderPlannerView.js?v={{VERSION}}'), meta: { requiresAuth: true } },
+    { path: 'tenders', name: 'sm-tenders', component: () => import('./views/SmTendersView.js?v={{VERSION}}'), meta: { requiresAuth: true } },
+    { path: 'contracts', name: 'sm-contracts', component: () => import('./views/SmContractsView.js?v={{VERSION}}'), meta: { requiresAuth: true } },
+    { path: 'standard-systems', name: 'sm-standard-systems', component: () => import('./views/SmStandardSystemsView.js?v={{VERSION}}'), meta: { requiresAuth: true } },
+    { path: 'standard-activities', name: 'sm-standard-activities', component: () => import('./views/SmStandardActivitiesView.js?v={{VERSION}}'), meta: { requiresAuth: true } },
+    { path: 'standard-links', name: 'sm-standard-links', component: () => import('./views/SmStandardLinksView.js?v={{VERSION}}'), meta: { requiresAuth: true } },
+    { path: 'evs', redirect: { name: 'sm-standard-systems' } },
+  ]},
+]
