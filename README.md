@@ -1,3 +1,13 @@
+# SmartContractor (Adorney)
+
+Kinnisvara korrashoiu platvorm: objektid, hanked, lepingud, EVS 807 standardkataloog. Aluseks Project Base (auth, rollid, seaded).
+
+**Dokumentatsioon:** [docs/INDEX.md](docs/INDEX.md) (ET) · [docs/en/INDEX.md](docs/en/INDEX.md) (EN)
+
+d2: https://pwa-edgar-smartcontractor.d2.lumav.com · GitHub: https://github.com/alexroost-arch/SmartContractor
+
+---
+
 # Project Base Application
 
 This is a full-stack web application framework that provides user authentication, role-based access control, system administration, and notification management capabilities. It serves as a foundation for building business applications with admin panels and user management.
